@@ -1,26 +1,56 @@
 package com.claimora.app.controller;
 
+import com.claimora.app.dto.ClaimRequest;
+import com.claimora.app.dto.ClaimResponse;
+import com.claimora.app.service.ClaimService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/app")
-public class HomeController {
+@RequestMapping("/api/v1")
+public class ClaimController {
+    private ClaimService claimService;
+
+    public ClaimController(ClaimService claimService) {
+        this.claimService = claimService;
+    }
+
     @Value("${spring.application.name:defaultApp}")
     private String appName;
 
     @Value("${info.app.version}")
     private String appVersion;
 
-    @GetMapping("/name")
+    @GetMapping("/health")
     public String getAppName() {
-        return "Current application name: " + appName;
+        return "Current running " + appName + " of version - " + appVersion;
     }
 
-    @GetMapping("/version")
-    public String getAppVersion() {
-        return "Current application name: " + appVersion;
+    @PostMapping("/claims")
+    public ResponseEntity<ClaimResponse> submitClaim(
+            @Valid @RequestBody ClaimRequest request
+            ) {
+
+        ClaimResponse response = claimService.saveClaim(request);
+        return ResponseEntity
+                .created(URI.create("/claims/" + response.getClaimId()))
+                .body(response);
+    }
+
+    @GetMapping("/claims/claimNo")
+    public String getClaimsWithClaimNo(
+            @RequestParam String claimNo) {
+        return "Claim with id - " + claimNo + " is APPROVED";
+    }
+
+    @GetMapping("/claims/status")
+    public String getClaimsWithStatus(
+            @RequestParam String status) {
+        return "Searching claims by status " + status;
     }
 }

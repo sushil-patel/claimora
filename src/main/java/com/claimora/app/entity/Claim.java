@@ -1,44 +1,43 @@
 package com.claimora.app.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import com.claimora.app.enums.ClaimStatus;
+import com.claimora.app.enums.ClaimType;
+import com.claimora.app.helper.Auditable;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
-public class Claim {
+@Table(name = "claims")
+@Getter
+@Setter
+public class Claim extends Auditable {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String claimNumber;
+    @Column(unique = true)
+    private String policyNumber;
 
-    private Double amount;
+    @Column(nullable = false)
+    private String claimantName;
 
-    public Claim(Long id, String claimNumber, Double amount) {
-        this.id = id;
-        this.claimNumber = claimNumber;
-        this.amount = amount;
-    }
+    @Column(nullable = false)
+    private BigDecimal claimAmount;
 
-    public Long getId() {
-        return id;
-    }
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ClaimType claimType;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    @Column(nullable = false)
+    private ClaimStatus status;
 
-    public String getClaimNumber() {
-        return claimNumber;
-    }
+    @Column(length = 1000)
+    private String description;
 
-    public void setClaimNumber(String claimNumber) {
-        this.claimNumber = claimNumber;
-    }
-
-    public Double getAmount() {
-        return amount;
-    }
-
-    public void setAmount(Double amount) {
-        this.amount = amount;
-    }
 }

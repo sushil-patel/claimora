@@ -1,4 +1,4 @@
-package com.claimora.app.entity;
+package com.claimora.app.enums;
 
 public enum ClaimType {
     HEALTH,
