@@ -5,9 +5,11 @@ import com.claimora.app.dto.ClaimResponse;
 import com.claimora.app.entity.Claim;
 import com.claimora.app.enums.ClaimStatus;
 
-import java.time.LocalDateTime;
-
 public class ClaimPopulator {
+    private ClaimPopulator() {
+        /* This utility class should not be instantiated */
+    }
+
     public static Claim claimRequestToClaimConverter(ClaimRequest request) {
         Claim claim = new Claim();
         claim.setClaimAmount(request.getClaimAmount());

@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @RestController
 @RequestMapping("/api/v1")
 public class ClaimController {
-    private ClaimService claimService;
+    private final ClaimService claimService;
 
     public ClaimController(ClaimService claimService) {
         this.claimService = claimService;
@@ -32,11 +32,22 @@ public class ClaimController {
     }
 
     @PostMapping("/claims")
-    public ResponseEntity<ClaimResponse> submitClaim(
+    public ResponseEntity<ClaimResponse> submit(
             @Valid @RequestBody ClaimRequest request
             ) {
 
-        ClaimResponse response = claimService.saveClaim(request);
+        ClaimResponse response = claimService.submitClaim(request);
+        return ResponseEntity
+                .created(URI.create("/claims/" + response.getClaimId()))
+                .body(response);
+    }
+
+    @GetMapping("/claims/{id}")
+    public ResponseEntity<ClaimResponse> getClaimById(
+            @Valid @PathVariable Long id
+    ) {
+
+        ClaimResponse response = claimService.getClaimById(id);
         return ResponseEntity
                 .created(URI.create("/claims/" + response.getClaimId()))
                 .body(response);
