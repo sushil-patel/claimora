@@ -11,6 +11,7 @@ import com.claimora.app.repo.ClaimRepository;
 import com.claimora.app.repo.PolicyRepository;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

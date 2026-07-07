@@ -21,4 +21,6 @@ public class ClaimResponse {
     private ClaimStatus status;
 
     private LocalDateTime submittedAt;
+
+    private String error;
 }

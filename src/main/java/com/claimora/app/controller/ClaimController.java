@@ -2,9 +2,12 @@ package com.claimora.app.controller;
 
 import com.claimora.app.dto.ClaimRequest;
 import com.claimora.app.dto.ClaimResponse;
+import com.claimora.app.dto.ErrorResponse;
+import com.claimora.app.exception.ClaimNotFoundException;
 import com.claimora.app.service.ClaimService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

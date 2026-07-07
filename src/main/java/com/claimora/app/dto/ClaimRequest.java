@@ -16,14 +16,14 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClaimRequest {
-    @NotBlank(message = "Policy number is required")
+    @NotBlank(message = "Policy number required")
     private String policyNumber;
 
     @NotBlank(message = "Claimant name is required")
     private String claimantName;
 
     @NotNull(message = "Claim amount is required")
-    @DecimalMin(value = "1.0", message = "Claim amount must be greater than zero")
+    @DecimalMin(value = "1.0", message = "Must be greater than 1")
     private BigDecimal claimAmount;
 
     @NotNull(message = "Claim type is required")
