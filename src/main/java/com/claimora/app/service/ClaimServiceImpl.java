@@ -2,6 +2,7 @@ package com.claimora.app.service;
 
 import com.claimora.app.dto.ClaimRequest;
 import com.claimora.app.dto.ClaimResponse;
+import com.claimora.app.dto.PagedResponse;
 import com.claimora.app.entity.Claim;
 import com.claimora.app.entity.Policy;
 import com.claimora.app.exception.ClaimNotFoundException;
@@ -10,16 +11,26 @@ import com.claimora.app.populator.PolicyPopulator;
 import com.claimora.app.repo.ClaimRepository;
 import com.claimora.app.repo.PolicyRepository;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ClaimServiceImpl implements ClaimService {
     private final ClaimRepository claimRepository;
     private final PolicyRepository policyRepository;
+    private static final Set<String> ALLOWED_SORTS = Set.of(
+            "createdAt",
+            "modifiedAt",
+            "claimAmount",
+            "policyNumber",
+            "status"
+    );
 
     public ClaimServiceImpl(ClaimRepository claimRepository, PolicyRepository policyRepository) {
         this.claimRepository = claimRepository;
@@ -27,7 +38,7 @@ public class ClaimServiceImpl implements ClaimService {
     }
 
     @Transactional
-    public ClaimResponse submitClaim(@Valid ClaimRequest request) {
+    public ClaimResponse submitClaim(ClaimRequest request) {
         Claim claim = ClaimPopulator.claimRequestToClaimConverter(request);
         Policy policy = policyRepository.findByPolicyNumber(request.getPolicyNumber());
         if (policy == null) {
@@ -53,5 +64,27 @@ public class ClaimServiceImpl implements ClaimService {
                 .stream()
                 .map(ClaimPopulator::claimToClaimResponseConverter)
                 .toList();
+    }
+
+    @Override
+    public PagedResponse<ClaimResponse> getClaims(int page, int size, String sortBy) {
+        if (!ALLOWED_SORTS.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sort field: " + sortBy);
+        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
+
+        Page<Claim> result = claimRepository.findAll(pageable);
+
+        List<ClaimResponse> content = result.getContent()
+                .stream()
+                .map(ClaimPopulator::claimToClaimResponseConverter)
+                .toList();
+
+        return new PagedResponse<>(
+                content, result.getNumber(), result.getSize(),
+                result.getTotalElements(), result.getTotalPages(),
+                result.isLast()
+        );
     }
 }
