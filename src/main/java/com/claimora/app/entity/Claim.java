@@ -4,10 +4,13 @@ import com.claimora.app.enums.ClaimStatus;
 import com.claimora.app.enums.ClaimType;
 import com.claimora.app.helper.Auditable;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "claims")
@@ -16,6 +19,7 @@ import java.math.BigDecimal;
 public class Claim extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Setter(AccessLevel.NONE)
     private Long id;
 
     @Column(unique = true)
@@ -31,10 +35,21 @@ public class Claim extends Auditable {
     @Column(nullable = false)
     private ClaimType claimType;
 
+    @OneToMany(
+            mappedBy = "claim",
+            cascade = CascadeType.ALL,
+            fetch = FetchType.LAZY
+    )
+    private List<ClaimDocument> documents = new ArrayList<>();
+
     @Column(nullable = false)
     private ClaimStatus status;
 
     @Column(length = 1000)
     private String description;
 
+    public void addDocument(ClaimDocument document){
+        documents.add(document);
+        document.setClaim(this);
+    }
 }

@@ -23,4 +23,6 @@ public class ClaimResponse {
     private LocalDateTime submittedAt;
 
     private String error;
+
+    private ClaimDocumentResponse claimDocumentResponse;
 }

@@ -1,13 +1,14 @@
 package com.claimora.app.service;
 
-import com.claimora.app.dto.ClaimRequest;
-import com.claimora.app.dto.ClaimResponse;
-import com.claimora.app.dto.PagedResponse;
+import com.claimora.app.dto.*;
 import com.claimora.app.entity.Claim;
+import com.claimora.app.entity.ClaimDocument;
 import com.claimora.app.entity.Policy;
 import com.claimora.app.exception.ClaimNotFoundException;
+import com.claimora.app.populator.ClaimDocumentPopulator;
 import com.claimora.app.populator.ClaimPopulator;
 import com.claimora.app.populator.PolicyPopulator;
+import com.claimora.app.repo.ClaimDocumentRepository;
 import com.claimora.app.repo.ClaimRepository;
 import com.claimora.app.repo.PolicyRepository;
 import jakarta.transaction.Transactional;
@@ -24,6 +25,8 @@ import java.util.Set;
 public class ClaimServiceImpl implements ClaimService {
     private final ClaimRepository claimRepository;
     private final PolicyRepository policyRepository;
+    private final ClaimDocumentRepository claimDocumentRepository;
+
     private static final Set<String> ALLOWED_SORTS = Set.of(
             "createdAt",
             "modifiedAt",
@@ -32,9 +35,14 @@ public class ClaimServiceImpl implements ClaimService {
             "status"
     );
 
-    public ClaimServiceImpl(ClaimRepository claimRepository, PolicyRepository policyRepository) {
+    public ClaimServiceImpl(
+            ClaimRepository claimRepository,
+            PolicyRepository policyRepository,
+            ClaimDocumentRepository claimDocumentRepository) {
+
         this.claimRepository = claimRepository;
         this.policyRepository = policyRepository;
+        this.claimDocumentRepository = claimDocumentRepository;
     }
 
     @Transactional
@@ -48,6 +56,19 @@ public class ClaimServiceImpl implements ClaimService {
         policy.setTotalClaims(policy.getTotalClaims() + 1);
         policyRepository.save(policy);
         return ClaimPopulator.claimToClaimResponseConverter(claim);
+    }
+
+    public List<ClaimDocumentResponse> submitClaimDocuments(List<ClaimDocumentRequest> requests, Long id) {
+        Claim claim = claimRepository.findById(id)
+                .orElseThrow(() ->
+                        new ClaimNotFoundException(id));
+
+        List<ClaimDocument> claimDocuments = ClaimDocumentPopulator.
+                claimDocumentRequestToClaimDocumentConverter(requests, claim);
+
+        claimDocuments = claimDocumentRepository.saveAll(claimDocuments);
+
+        return ClaimDocumentPopulator.claimDocumentToClaimDocumentResponseConverter(claimDocuments);
     }
 
     @Override

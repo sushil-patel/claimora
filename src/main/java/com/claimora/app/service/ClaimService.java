@@ -1,8 +1,6 @@
 package com.claimora.app.service;
 
-import com.claimora.app.dto.ClaimRequest;
-import com.claimora.app.dto.ClaimResponse;
-import com.claimora.app.dto.PagedResponse;
+import com.claimora.app.dto.*;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -15,4 +13,6 @@ public interface ClaimService {
     List<ClaimResponse> getClaimsByPolicy(String policyNumber);
 
     PagedResponse<ClaimResponse> getClaims(int page, int size, String sortBy);
+
+    List<ClaimDocumentResponse> submitClaimDocuments(@Valid List<ClaimDocumentRequest> requests, Long claimId);
 }

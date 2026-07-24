@@ -1,15 +1,16 @@
 package com.claimora.app.controller;
 
-import com.claimora.app.dto.ClaimRequest;
-import com.claimora.app.dto.ClaimResponse;
-import com.claimora.app.dto.PagedResponse;
+import com.claimora.app.dto.*;
 import com.claimora.app.service.ClaimService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -40,6 +41,17 @@ public class ClaimController {
         return ResponseEntity
                 .created(URI.create("/claims/" + response.getClaimId()))
                 .body(response);
+    }
+
+    @PostMapping("/claims/{claimId}/documents")
+    public ResponseEntity<List<ClaimDocumentResponse>> submitDocuments(
+            @RequestBody List<@Valid ClaimDocumentRequest> requests,
+            @PathVariable Long claimId
+            ) {
+        List<ClaimDocumentResponse> responses = claimService.submitClaimDocuments(requests, claimId);
+        return ResponseEntity
+                .status(HttpStatus.CREATED.value())
+                .body(responses);
     }
 
     @GetMapping("/claims/{id}")
