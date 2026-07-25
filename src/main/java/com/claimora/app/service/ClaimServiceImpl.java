@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -101,17 +102,22 @@ public class ClaimServiceImpl implements ClaimService {
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortBy).descending());
 
-        Page<Claim> result = claimRepository.findAll(pageable);
+        Page<Long> idPage = claimRepository.findClaimIds(pageable);
 
-        List<ClaimResponse> content = result.getContent()
+        if (idPage.isEmpty())
+            return new PagedResponse<>(Collections.emptyList(), page, size, 0,0,true);
+
+        List<Claim> claims = claimRepository.findAllWithDocumentsByIds(idPage.getContent(), pageable.getSort());
+
+        List<ClaimResponse> content = claims
                 .stream()
                 .map(ClaimPopulator::claimToClaimResponseConverter)
                 .toList();
 
         return new PagedResponse<>(
-                content, result.getNumber(), result.getSize(),
-                result.getTotalElements(), result.getTotalPages(),
-                result.isLast()
+                content, idPage.getNumber(), idPage.getSize(),
+                idPage.getTotalElements(), idPage.getTotalPages(),
+                idPage.isLast()
         );
     }
 }
