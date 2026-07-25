@@ -17,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -29,7 +28,8 @@ public class ClaimServiceImpl implements ClaimService {
     private final ClaimRepository claimRepository;
     private final PolicyRepository policyRepository;
     private final ClaimDocumentRepository claimDocumentRepository;
-
+    private final ClaimPopulator claimPopulator;
+    private static final String CLAIM_NOT_FOUND_STRING = "claim not found with id: ";
     private static final Set<String> ALLOWED_SORTS = Set.of(
             "createdAt",
             "modifiedAt",
@@ -41,16 +41,18 @@ public class ClaimServiceImpl implements ClaimService {
     public ClaimServiceImpl(
             ClaimRepository claimRepository,
             PolicyRepository policyRepository,
-            ClaimDocumentRepository claimDocumentRepository) {
+            ClaimDocumentRepository claimDocumentRepository,
+            ClaimPopulator claimPopulator) {
 
         this.claimRepository = claimRepository;
         this.policyRepository = policyRepository;
         this.claimDocumentRepository = claimDocumentRepository;
+        this.claimPopulator = claimPopulator;
     }
 
     @Transactional
     public ClaimResponse submitClaim(ClaimRequest request) {
-        Claim claim = ClaimPopulator.claimRequestToClaimConverter(request);
+        Claim claim = claimPopulator.claimRequestToClaimConverter(request);
         Policy policy = policyRepository.findByPolicyNumber(request.getPolicyNumber());
         if (policy == null) {
             policy = PolicyPopulator.claimToPolicy(claim);
@@ -58,7 +60,7 @@ public class ClaimServiceImpl implements ClaimService {
         claim = claimRepository.save(claim);
         policy.setTotalClaims(policy.getTotalClaims() + 1);
         policyRepository.save(policy);
-        return ClaimPopulator.claimToClaimResponseConverter(claim);
+        return claimPopulator.claimToClaimResponseConverter(claim);
     }
 
     public List<ClaimDocumentResponse> submitClaimDocuments(List<ClaimDocumentRequest> requests, Long id) {
@@ -85,7 +87,7 @@ public class ClaimServiceImpl implements ClaimService {
         Claim claim = claimRepository.findById(id)
                 .orElseThrow(() ->
                         new ClaimNotFoundException(id));
-        ClaimResponse response = ClaimPopulator.claimToClaimResponseConverter(claim);
+        ClaimResponse response = claimPopulator.claimToClaimResponseConverter(claim);
         claimDocumentRepository.softDeleteByClaimId(id);
         claimRepository.softDeleteById(id);
         return response;
@@ -96,14 +98,14 @@ public class ClaimServiceImpl implements ClaimService {
         Claim claim = claimRepository.findById(id)
                 .orElseThrow(() ->
                         new ClaimNotFoundException(id));
-        return ClaimPopulator.claimToClaimResponseConverter(claim);
+        return claimPopulator.claimToClaimResponseConverter(claim);
     }
 
     @Override
     public List<ClaimResponse> getClaimsByPolicy(String policyNumber) {
         return claimRepository.findByPolicyNumber(policyNumber)
                 .stream()
-                .map(ClaimPopulator::claimToClaimResponseConverter)
+                .map(claimPopulator::claimToClaimResponseConverter)
                 .toList();
     }
 
@@ -124,7 +126,7 @@ public class ClaimServiceImpl implements ClaimService {
 
         List<ClaimResponse> content = claims
                 .stream()
-                .map(ClaimPopulator::claimToClaimResponseConverter)
+                .map(claimPopulator::claimToClaimResponseConverter)
                 .toList();
 
         return new PagedResponse<>(

@@ -21,48 +21,24 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
 
     private final Clock clock = Clock.systemUTC();
-    
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleJsonErrors(
-            HttpMessageNotReadableException ex,
-            HttpServletRequest request) {
 
-        String message = "Malformed JSON request or invalid data type";
-
-        if (ex.getCause() instanceof InvalidFormatException ife
-            && ife.getTargetType() != null
-            && ife.getTargetType().isEnum()) {
-
-            String fieldName = ife.getPath().getFirst().getFieldName();
-            String invalidValue = ife.getValue().toString();
-            String allowedValues = Arrays.toString(ife.getTargetType().getEnumConstants());
-            message = String.format("Invalid value '%s' for field '%s'. Allowed values are: '%s'",
-                    invalidValue, fieldName, allowedValues);
-
-        }
-        ErrorResponse response = ErrorResponse.builder()
-                .timestamp(LocalDateTime.now(clock))
-                .status(HttpStatus.BAD_REQUEST.value())
-                .error("Invalid Payload")
-                .message(message)
-                .path(request.getRequestURI())
-                .build();
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(response);
-    }
-
-    @ExceptionHandler({MethodArgumentNotValidException.class,
-            IllegalArgumentException.class, PropertyReferenceException.class})
+    @ExceptionHandler({
+            InvalidClaimException.class,
+            HttpMessageNotReadableException.class,
+            MethodArgumentNotValidException.class,
+            IllegalArgumentException.class,
+            PropertyReferenceException.class})
     public ResponseEntity<ErrorResponse> handleValidationErrors(
             Exception ex,
             HttpServletRequest request) {
 
         String message = "Invalid request payload or parameters";
-        String errorTitle = "Validation Failed";
+        String errorTitle = "Payload Validation Failed";
 
-        if (ex instanceof MethodArgumentNotValidException manv) {
+        if (ex instanceof InvalidClaimException ice) {
+            message = ice.getMessage();
+        }
+        else if (ex instanceof MethodArgumentNotValidException manv) {
             message = manv.getBindingResult()
                     .getFieldErrors()
                     .stream()
@@ -72,6 +48,15 @@ public class GlobalExceptionHandler {
             message = "Invalid argument(s): " + iae.getMessage();
         } else if (ex instanceof PropertyReferenceException pre) {
             message = "Invalid sort field: " + pre.getMessage();
+        } else if (ex.getCause() instanceof InvalidFormatException ife
+                && ife.getTargetType() != null
+                && ife.getTargetType().isEnum()) {
+
+            String fieldName = ife.getPath().getFirst().getFieldName();
+            String invalidValue = ife.getValue().toString();
+            String allowedValues = Arrays.toString(ife.getTargetType().getEnumConstants());
+            message = String.format("Invalid value '%s' for field '%s'. Allowed values are: '%s'",
+                    invalidValue, fieldName, allowedValues);
         }
 
         ErrorResponse response = ErrorResponse.builder()

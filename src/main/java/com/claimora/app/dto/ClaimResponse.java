@@ -24,7 +24,7 @@ public class ClaimResponse {
 
     private LocalDateTime submittedAt;
 
-    private String error;
+    private LocalDateTime expectedReviewDate;
 
     private List<ClaimDocumentResponse> documents;
 }
