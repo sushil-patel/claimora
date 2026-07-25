@@ -8,6 +8,7 @@ import com.claimora.app.exception.ClaimNotFoundException;
 import com.claimora.app.populator.ClaimDocumentPopulator;
 import com.claimora.app.populator.ClaimPopulator;
 import com.claimora.app.populator.PolicyPopulator;
+import com.claimora.app.projection.ClaimSummary;
 import com.claimora.app.repo.ClaimDocumentRepository;
 import com.claimora.app.repo.ClaimRepository;
 import com.claimora.app.repo.PolicyRepository;
@@ -69,6 +70,11 @@ public class ClaimServiceImpl implements ClaimService {
         claimDocuments = claimDocumentRepository.saveAll(claimDocuments);
 
         return ClaimDocumentPopulator.claimDocumentToClaimDocumentResponseConverter(claimDocuments);
+    }
+
+    @Override
+    public List<ClaimSummary> findAllProjectedBy() {
+        return claimRepository.findAllProjectedBy();
     }
 
     @Override

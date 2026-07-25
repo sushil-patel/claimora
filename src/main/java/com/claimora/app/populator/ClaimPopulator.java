@@ -27,6 +27,9 @@ public class ClaimPopulator {
         response.setStatus(claim.getStatus());
         response.setPolicyNumber(claim.getPolicyNumber());
         response.setSubmittedAt(claim.getCreatedAt());
+        response.setDocuments(
+                ClaimDocumentPopulator.claimDocumentToClaimDocumentResponseConverter(
+                        claim.getDocuments()));
         return response;
     }
 }

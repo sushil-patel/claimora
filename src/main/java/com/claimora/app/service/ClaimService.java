@@ -1,6 +1,7 @@
 package com.claimora.app.service;
 
 import com.claimora.app.dto.*;
+import com.claimora.app.projection.ClaimSummary;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -15,4 +16,6 @@ public interface ClaimService {
     PagedResponse<ClaimResponse> getClaims(int page, int size, String sortBy);
 
     List<ClaimDocumentResponse> submitClaimDocuments(@Valid List<ClaimDocumentRequest> requests, Long claimId);
+
+    List<ClaimSummary> findAllProjectedBy();
 }

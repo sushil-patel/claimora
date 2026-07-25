@@ -1,6 +1,7 @@
 package com.claimora.app.controller;
 
 import com.claimora.app.dto.*;
+import com.claimora.app.projection.ClaimSummary;
 import com.claimora.app.service.ClaimService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
@@ -86,5 +87,10 @@ public class ClaimController {
             @RequestParam(defaultValue = "modifiedAt") String sortBy
     ) {
         return claimService.getClaims(page, size, sortBy);
+    }
+
+    @GetMapping("/summary")
+    public List<ClaimSummary> getSummary() {
+        return claimService.findAllProjectedBy();
     }
 }
