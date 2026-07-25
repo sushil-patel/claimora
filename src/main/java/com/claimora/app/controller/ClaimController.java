@@ -6,7 +6,6 @@ import com.claimora.app.service.ClaimService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -83,7 +82,7 @@ public class ClaimController {
     @GetMapping("/claims")
     public PagedResponse<ClaimResponse> getClaims(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "modifiedAt") String sortBy
     ) {
         return claimService.getClaims(page, size, sortBy);
@@ -92,5 +91,15 @@ public class ClaimController {
     @GetMapping("/summary")
     public List<ClaimSummary> getSummary() {
         return claimService.findAllProjectedBy();
+    }
+
+    @DeleteMapping("/claims/{id}")
+    public ResponseEntity<ClaimResponse> deleteClaim(@PathVariable Long id) {
+
+        ClaimResponse response = claimService.deleteClaimById(id);
+
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT.value())
+                .body(response);
     }
 }

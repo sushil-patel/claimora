@@ -1,4 +1,4 @@
-package com.claimora.app.helper;
+package com.claimora.app.converter;
 
 import com.claimora.app.enums.ClaimStatus;
 import jakarta.persistence.AttributeConverter;

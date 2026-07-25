@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -76,6 +77,18 @@ public class ClaimServiceImpl implements ClaimService {
     @Override
     public List<ClaimSummary> findAllProjectedBy() {
         return claimRepository.findAllProjectedBy();
+    }
+
+    @Override
+    @Transactional
+    public ClaimResponse deleteClaimById(Long id) {
+        Claim claim = claimRepository.findById(id)
+                .orElseThrow(() ->
+                        new ClaimNotFoundException(id));
+        ClaimResponse response = ClaimPopulator.claimToClaimResponseConverter(claim);
+        claimDocumentRepository.softDeleteByClaimId(id);
+        claimRepository.softDeleteById(id);
+        return response;
     }
 
     @Override

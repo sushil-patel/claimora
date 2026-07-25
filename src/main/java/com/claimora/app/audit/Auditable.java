@@ -1,4 +1,4 @@
-package com.claimora.app.helper;
+package com.claimora.app.audit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
@@ -13,10 +13,10 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-@MappedSuperclass
+@MappedSuperclass // 1. Tells JPA: "Map these audit fields to columns in child tables"
 @Getter
 @Setter
-@EntityListeners(AuditingEntityListener.class)
+@EntityListeners(AuditingEntityListener.class) // 2. Tells Spring: "Auto-fill these fields before INSERT/UPDATE"
 public abstract class Auditable {
     @CreatedBy
     @Column(updatable = false)
@@ -31,4 +31,7 @@ public abstract class Auditable {
 
     @LastModifiedDate
     private LocalDateTime modifiedAt;
+
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
 }

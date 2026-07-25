@@ -1,4 +1,4 @@
-package com.claimora.app.helper;
+package com.claimora.app.audit;
 
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.stereotype.Component;
