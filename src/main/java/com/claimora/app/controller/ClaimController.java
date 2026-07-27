@@ -13,7 +13,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1")
+@RequestMapping("${app.v1.endpoint}")
 public class ClaimController {
     private final ClaimService claimService;
 

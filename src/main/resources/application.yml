@@ -33,3 +33,10 @@ claimora:
   max-claim-amount: 1000000
   auto-approve-threshold: 5000
   review-sla-days: 7
+  jwt:
+    secret: ${JWT_SECRET_KEY}
+    expiry-ms: 86400000
+
+app:
+  v1:
+    endpoint: /api/v1

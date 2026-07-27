@@ -1,12 +1,16 @@
 package com.claimora.app.exception;
 
 import com.claimora.app.dto.ErrorResponse;
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,7 +31,8 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException.class,
             MethodArgumentNotValidException.class,
             IllegalArgumentException.class,
-            PropertyReferenceException.class})
+            PropertyReferenceException.class,
+            HttpRequestMethodNotSupportedException.class})
     public ResponseEntity<ErrorResponse> handleValidationErrors(
             Exception ex,
             HttpServletRequest request) {
@@ -44,6 +49,28 @@ public class GlobalExceptionHandler {
                     .stream()
                     .map(error -> String.format("'%s': %s", error.getField(), error.getDefaultMessage()))
                     .collect(Collectors.joining(", "));
+        } else if (ex instanceof HttpMessageNotReadableException hmnre) {
+            // Handle Jackson JSON parsing / payload issues
+            if (hmnre.getCause() instanceof InvalidFormatException ife
+                    && ife.getTargetType() != null
+                    && ife.getTargetType().isEnum()) {
+
+                String fieldName = ife.getPath().isEmpty() ? "unknown" : ife.getPath().getFirst().getFieldName();
+                String invalidValue = ife.getValue() != null ? ife.getValue().toString() : "null";
+                String allowedValues = Arrays.toString(ife.getTargetType().getEnumConstants());
+                message = String.format("Invalid value '%s' for field '%s'. Allowed values are: %s",
+                        invalidValue, fieldName, allowedValues);
+
+            } else if (hmnre.getCause() instanceof JsonParseException jpe) {
+                message = "Malformed JSON syntax: " + jpe.getOriginalMessage();
+
+            } else if (hmnre.getCause() instanceof MismatchedInputException mie) {
+                String fieldName = mie.getPath().isEmpty() ? "unknown" : mie.getPath().getFirst().getFieldName();
+                message = String.format("Invalid value or type mismatch for field '%s'", fieldName);
+
+            } else {
+                message = "Required request body is missing or unreadable";
+            }
         } else if (ex instanceof IllegalArgumentException iae) {
             message = "Invalid argument(s): " + iae.getMessage();
         } else if (ex instanceof PropertyReferenceException pre) {
@@ -57,6 +84,8 @@ public class GlobalExceptionHandler {
             String allowedValues = Arrays.toString(ife.getTargetType().getEnumConstants());
             message = String.format("Invalid value '%s' for field '%s'. Allowed values are: '%s'",
                     invalidValue, fieldName, allowedValues);
+        } else if (ex instanceof HttpRequestMethodNotSupportedException) {
+            message = "invalid method/method not supported with this URL";
         }
 
         ErrorResponse response = ErrorResponse.builder()
@@ -69,6 +98,24 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
+                .body(response);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentialsException(
+            BadCredentialsException ex,
+            HttpServletRequest request
+    ) {
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now(clock))
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .error("Incorrect Credentials")
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .build();
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
                 .body(response);
     }
 

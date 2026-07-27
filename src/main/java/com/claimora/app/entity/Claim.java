@@ -30,7 +30,7 @@ public class Claim extends Auditable {
     @Setter(AccessLevel.NONE)
     private Long id;
 
-    @Column(unique = true)
+    @Column
     private String policyNumber;
 
     @Column(nullable = false)

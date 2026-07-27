@@ -1,0 +1,1 @@
+ALTER TABLE claims DROP INDEX FK2_policyNo_of_C_unique;
