@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/claims/15
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{auth_secret_0cuz}}"
+settings: {}
+order: 5000

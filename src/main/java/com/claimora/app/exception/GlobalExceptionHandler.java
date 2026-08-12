@@ -101,15 +101,21 @@ public class GlobalExceptionHandler {
                 .body(response);
     }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleBadCredentialsException(
-            BadCredentialsException ex,
+    @ExceptionHandler({BadCredentialsException.class, JwtAuthenticationException.class})
+    public ResponseEntity<ErrorResponse> handleAuthException(
+            Exception ex,
             HttpServletRequest request
     ) {
+        String error = "Authentication Error";
+        if (ex instanceof BadCredentialsException bce) {
+            error = "Incorrect Credentials";
+        } else if (ex instanceof JwtAuthenticationException jae) {
+            error = "JWT Authentication Failed";
+        }
         ErrorResponse response = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now(clock))
                 .status(HttpStatus.UNAUTHORIZED.value())
-                .error("Incorrect Credentials")
+                .error(error)
                 .message(ex.getMessage())
                 .path(request.getRequestURI())
                 .build();

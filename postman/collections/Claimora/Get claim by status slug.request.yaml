@@ -1,0 +1,20 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/claims/status?status=APPROVED
+method: GET
+queryParams:
+  status: APPROVED
+body:
+  type: json
+  content: "{\r
+
+    \  \"claimNumber\":\"CLM1001\",\r
+
+    \  \"amount\":15000,\r
+
+    \  \"claimantName\":\"Sushil\"\r
+
+    }"
+auth:
+  type: noauth
+settings: {}
+order: 4000

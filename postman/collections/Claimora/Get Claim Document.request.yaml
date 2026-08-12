@@ -1,0 +1,26 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/claims/15/documents
+method: POST
+body:
+  type: json
+  content: "[{\r
+
+    \  \"documentType\":\"INVOICE\",\r
+
+    \  \"documentUrl\":\"https://auto_bill.pdf\"\r
+
+    },\r
+
+    {\r
+
+    \  \"documentType\":\"POLICE_REPORT\",\r
+
+    \  \"documentUrl\":\"https://police_report.pdf\"\r
+
+    }]"
+auth:
+  type: bearer
+  credentials:
+    token: "{{supabase_service_role_api_key_0cuz}}"
+settings: {}
+order: 8000

@@ -1,0 +1,6 @@
+workspace:
+  id: b1c5b425-a6b2-4405-8f05-3192c38c7103
+cloudResources:
+  collections:
+    ../postman/collections/Diyan Exports: 43357613-89118d3a-4db9-4f1d-82c0-a64f72f15f5b
+    ../postman/collections/Claimora: 43357613-bac0cb19-4112-436f-b3fc-a7c641feb4fc

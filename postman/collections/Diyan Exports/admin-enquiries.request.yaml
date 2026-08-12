@@ -1,0 +1,19 @@
+$kind: http-request
+name: admin/enquiries
+url: http://localhost:8080/admin/enquiries
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"sushil\",\r
+
+    \    \"password\": \"123\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0m53}}"
+settings: {}
+order: 5000

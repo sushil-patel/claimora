@@ -54,15 +54,13 @@ public class ClaimController {
                 .body(responses);
     }
 
-    @GetMapping("/claims/{id}")
+    @GetMapping("/claims/{id:\\d+}")
     public ResponseEntity<ClaimResponse> getClaimById(
             @Valid @PathVariable Long id
     ) {
 
         ClaimResponse response = claimService.getClaimById(id);
-        return ResponseEntity
-                .created(URI.create("/claims/" + response.getClaimId()))
-                .body(response);
+        return ResponseEntity.ok(response);
     }
 
     // Usage: http://localhost:8081/api/v1/claims/claimNo?claimNo=5

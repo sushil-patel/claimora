@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/claims?page=1
+method: GET
+queryParams:
+  page: "1"
+auth:
+  type: noauth
+settings: {}
+order: 3000

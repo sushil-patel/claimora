@@ -1,0 +1,10 @@
+$kind: collection
+name: Diyan Exports
+description: ""
+variables:
+  - key: json_web_token_1bti
+    secret: true
+  - key: json_web_token_0m53
+    secret: true
+  - key: auth_secret_0cuz
+    secret: true

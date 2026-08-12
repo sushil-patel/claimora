@@ -1,0 +1,9 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/summary
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0f59}}"
+settings: {}
+order: 7000
