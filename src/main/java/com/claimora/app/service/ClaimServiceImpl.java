@@ -4,7 +4,9 @@ import com.claimora.app.dto.*;
 import com.claimora.app.entity.Claim;
 import com.claimora.app.entity.ClaimDocument;
 import com.claimora.app.entity.Policy;
+import com.claimora.app.enums.ClaimStatus;
 import com.claimora.app.exception.ClaimNotFoundException;
+import com.claimora.app.exception.InvalidClaimException;
 import com.claimora.app.populator.ClaimDocumentPopulator;
 import com.claimora.app.populator.ClaimPopulator;
 import com.claimora.app.populator.PolicyPopulator;
@@ -17,19 +19,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-@Service
+@Service("claimService")
 public class ClaimServiceImpl implements ClaimService {
     private final ClaimRepository claimRepository;
     private final PolicyRepository policyRepository;
     private final ClaimDocumentRepository claimDocumentRepository;
     private final ClaimPopulator claimPopulator;
-    private static final String CLAIM_NOT_FOUND_STRING = "claim not found with id: ";
     private static final Set<String> ALLOWED_SORTS = Set.of(
             "createdAt",
             "modifiedAt",
@@ -134,5 +136,33 @@ public class ClaimServiceImpl implements ClaimService {
                 idPage.getTotalElements(), idPage.getTotalPages(),
                 idPage.isLast()
         );
+    }
+
+    @Override
+    public boolean isOwner(Long claimId, String username) {
+
+        return claimRepository.findById(claimId)
+                .map(claim -> username.equals(claim.getCreatedBy()))
+                .orElse(false);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public ClaimResponse approveClaim(Long claimId) {
+        Claim claim = claimRepository.findById(claimId)
+                .orElseThrow(() -> new ClaimNotFoundException(claimId));
+
+        if (claim.getStatus() == ClaimStatus.APPROVED) {
+            throw new InvalidClaimException("Claim with ID " + claimId + " is already approved.");
+        }
+
+        if (claim.getStatus() == ClaimStatus.REJECTED) {
+            throw new InvalidClaimException("Cannot approve a claim that has already been rejected.");
+        }
+
+        claim.setStatus(ClaimStatus.APPROVED);
+
+        return claimPopulator.claimToClaimResponseConverter(claim);
     }
 }

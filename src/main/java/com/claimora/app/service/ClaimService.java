@@ -21,4 +21,8 @@ public interface ClaimService {
     List<ClaimSummary> findAllProjectedBy();
 
     ClaimResponse deleteClaimById(Long id);
+
+    boolean isOwner(Long claimId, String username);
+
+    ClaimResponse approveClaim(Long id);
 }

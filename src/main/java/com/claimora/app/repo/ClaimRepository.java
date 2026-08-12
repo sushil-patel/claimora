@@ -15,8 +15,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ClaimRepository extends JpaRepository<Claim, Long> {
+
+    @EntityGraph(attributePaths = {"documents"})
+    Optional<Claim> findById(Long id);
+
     List<Claim> findByPolicyNumber(String policyNumber);
 
     List<Claim> findByStatusAndClaimType(ClaimStatus status, ClaimType type);

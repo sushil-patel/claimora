@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -33,6 +34,7 @@ public class ClaimController {
     }
 
     @PostMapping("/claims")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<ClaimResponse> submit(
             @Valid @RequestBody ClaimRequest request
             ) {
@@ -55,6 +57,9 @@ public class ClaimController {
     }
 
     @GetMapping("/claims/{id:\\d+}")
+    @PreAuthorize(
+            "hasRole('ADMIN') or @claimService.isOwner(#id, authentication.name)"
+    )
     public ResponseEntity<ClaimResponse> getClaimById(
             @Valid @PathVariable Long id
     ) {
@@ -78,6 +83,7 @@ public class ClaimController {
     }
 
     @GetMapping("/claims")
+    @PreAuthorize("hasRole('ADMIN')")
     public PagedResponse<ClaimResponse> getClaims(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
@@ -99,5 +105,13 @@ public class ClaimController {
         return ResponseEntity
                 .status(HttpStatus.NO_CONTENT.value())
                 .body(response);
+    }
+
+    @PatchMapping("/claims/{id:\\d+}/approve")
+    public ResponseEntity<ClaimResponse> approveClaim(
+            @PathVariable Long id
+    ) {
+        ClaimResponse response = claimService.approveClaim(id);
+        return ResponseEntity.ok(response);
     }
 }
