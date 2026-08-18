@@ -3,6 +3,7 @@ package com.claimora.app.filter;
 import com.claimora.app.exception.JwtAuthenticationException;
 import com.claimora.app.util.JwtUtil;
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.SignatureException;
@@ -14,6 +15,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -24,10 +26,12 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
+    private final AuthenticationEntryPoint authenticationEntryPoint;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService, AuthenticationEntryPoint authenticationEntryPoint) {
         this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
+        this.authenticationEntryPoint = authenticationEntryPoint;
     }
 
     @Override
@@ -56,16 +60,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
             }
-        } catch (ExpiredJwtException e) {
-            throw new JwtAuthenticationException("JWT has expired", e);
-        }catch (MalformedJwtException e) {
-            throw new JwtAuthenticationException("Malformed JWT token", e);
-        } catch (SignatureException e) {
-            throw new JwtAuthenticationException("Invalid JWT signature", e);
-        } catch (UnsupportedJwtException e) {
-            throw new JwtAuthenticationException("Unsupported JWT token", e);
-        } catch (IllegalArgumentException e) {
-            throw new JwtAuthenticationException("JWT claims string is empty", e);
+        } catch (JwtException | IllegalArgumentException e) {
+            authenticationEntryPoint.commence(
+                    request,
+                    response,
+                    new JwtAuthenticationException("Invalid or expired JWT token: " + e.getMessage(), e)
+            );
         }
 
         filterChain.doFilter(request, response);

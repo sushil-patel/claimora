@@ -15,6 +15,9 @@ import com.claimora.app.repo.ClaimDocumentRepository;
 import com.claimora.app.repo.ClaimRepository;
 import com.claimora.app.repo.PolicyRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -85,6 +88,7 @@ public class ClaimServiceImpl implements ClaimService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "claims", key = "#id")
     public ClaimResponse deleteClaimById(Long id) {
         Claim claim = claimRepository.findById(id)
                 .orElseThrow(() ->
@@ -96,6 +100,7 @@ public class ClaimServiceImpl implements ClaimService {
     }
 
     @Override
+    @Cacheable(value = "claims", key = "#id")
     public ClaimResponse getClaimById(Long id) {
         Claim claim = claimRepository.findById(id)
                 .orElseThrow(() ->
@@ -149,6 +154,7 @@ public class ClaimServiceImpl implements ClaimService {
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
+    @CachePut(value = "claims", key = "#id")
     public ClaimResponse approveClaim(Long claimId) {
         Claim claim = claimRepository.findById(claimId)
                 .orElseThrow(() -> new ClaimNotFoundException(claimId));
