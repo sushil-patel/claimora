@@ -34,7 +34,7 @@ public class ClaimController {
     }
 
     @PostMapping("/claims")
-    @PreAuthorize("hasRole('USER')")
+//    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<ClaimResponse> submit(
             @Valid @RequestBody ClaimRequest request
             ) {

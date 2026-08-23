@@ -2,6 +2,7 @@ package com.claimora.app.populator;
 
 import com.claimora.app.dto.ClaimRequest;
 import com.claimora.app.dto.ClaimResponse;
+import com.claimora.app.dto.ClaimSubmittedEvent;
 import com.claimora.app.entity.Claim;
 import com.claimora.app.enums.ClaimStatus;
 import com.claimora.app.exception.InvalidClaimException;
@@ -51,5 +52,16 @@ public class ClaimPopulator {
                 claimoraProperties.getAutoApproveThreshold()) <= 0 ?
                 ClaimStatus.APPROVED :
                 ClaimStatus.SUBMITTED;
+    }
+
+    public ClaimSubmittedEvent claimToClaimSubmittedEventConverter(Claim claim) {
+        return ClaimSubmittedEvent.builder()
+                .claimId(claim.getId())
+                .policyNumber(claim.getPolicyNumber())
+                .claimAmount(claim.getClaimAmount())
+                .claimType(claim.getClaimType())
+                .submittedAt(claim.getCreatedAt())
+                .submittedBy(claim.getCreatedBy())
+                .build();
     }
 }

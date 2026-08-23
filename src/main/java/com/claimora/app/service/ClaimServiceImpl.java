@@ -7,6 +7,7 @@ import com.claimora.app.entity.Policy;
 import com.claimora.app.enums.ClaimStatus;
 import com.claimora.app.exception.ClaimNotFoundException;
 import com.claimora.app.exception.InvalidClaimException;
+import com.claimora.app.kafka.ClaimEventProducer;
 import com.claimora.app.populator.ClaimDocumentPopulator;
 import com.claimora.app.populator.ClaimPopulator;
 import com.claimora.app.populator.PolicyPopulator;
@@ -35,6 +36,8 @@ public class ClaimServiceImpl implements ClaimService {
     private final PolicyRepository policyRepository;
     private final ClaimDocumentRepository claimDocumentRepository;
     private final ClaimPopulator claimPopulator;
+    private final ClaimEventProducer eventProducer;
+
     private static final Set<String> ALLOWED_SORTS = Set.of(
             "createdAt",
             "modifiedAt",
@@ -47,12 +50,13 @@ public class ClaimServiceImpl implements ClaimService {
             ClaimRepository claimRepository,
             PolicyRepository policyRepository,
             ClaimDocumentRepository claimDocumentRepository,
-            ClaimPopulator claimPopulator) {
+            ClaimPopulator claimPopulator, ClaimEventProducer eventProducer) {
 
         this.claimRepository = claimRepository;
         this.policyRepository = policyRepository;
         this.claimDocumentRepository = claimDocumentRepository;
         this.claimPopulator = claimPopulator;
+        this.eventProducer = eventProducer;
     }
 
     @Transactional
@@ -63,6 +67,11 @@ public class ClaimServiceImpl implements ClaimService {
             policy = PolicyPopulator.claimToPolicy(claim);
         }
         claim = claimRepository.save(claim);
+
+        ClaimSubmittedEvent event =
+                claimPopulator.claimToClaimSubmittedEventConverter(claim);
+        eventProducer.publishClaimSubmitted(event);
+
         policy.setTotalClaims(policy.getTotalClaims() + 1);
         policyRepository.save(policy);
         return claimPopulator.claimToClaimResponseConverter(claim);
